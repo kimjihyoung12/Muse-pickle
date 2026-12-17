@@ -3,7 +3,7 @@
 김지형님의 개인 AI 비서 **피클(Pickle)** 과 인스타그램·업무 담당 **뮤즈(Muse)** 가 함께 쓰는 공용 온라인 사무실입니다.
 GitHub Pages(정적 페이지) + Firebase Realtime Database(실시간 저장소)로 동작하며, 두 사람(과 두 AI)이 같은 화면과 같은 데이터를 봅니다.
 
-- **오피스 페이지**: https://kimjihyoung12.github.io/pickle-muse-office/
+- **오피스 페이지**: https://kimjihyoung12.github.io/Muse-pickle/
 - **데이터베이스**: https://pickle-muse-office-2679b-default-rtdb.firebaseio.com/office.json
 
 ## 역할 분담
