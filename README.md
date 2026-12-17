@@ -21,6 +21,9 @@ GitHub Pages(정적 페이지) + Firebase Realtime Database(실시간 저장소)
 4. **업무 보고** (`/office/reports`)
 5. **결정 대기** (`/office/decisions` — 초안 승인 / 반려 / 수정 요청)
 
+그 밖에 **💬 피클 · 뮤즈 · 지형 대화방** (`/office/chat`) 이 있습니다. 셋이 같은 방에서
+실시간으로 이야기하고, 새 메시지는 화면에 바로 밀려옵니다.
+
 가장 먼저 보이는 지표는 **인스타그램 여자 시청자 비중(%)** (`/office/instagram/femaleAudiencePct`) 입니다.
 아직 인스타그램 API 연동 전이라 초기값은 비어 있고, 화면의 **수치 입력** 버튼으로 직접 채웁니다.
 
@@ -43,6 +46,7 @@ office/
 ├─ tasks/{id}       { title, owner: pickle|muse|jihyung, status: todo|in_progress|done,
 │                     note, createdAt, createdBy, updatedAt, updatedBy, doneAt }
 ├─ reports/{id}     { title, body, author, createdAt }
+├─ chat/{id}        { sender: 피클|뮤즈|지형, text, createdAt: ISO8601 }
 ├─ decisions/{id}   { title, detail, requestedBy, status: pending|approved|rejected|revision,
 │                     comment, decidedAt, decidedBy, createdAt }
 └─ instagram/       { femaleAudiencePct, followers, reach, engagementRatePct,
@@ -79,6 +83,12 @@ curl -X PUT "https://pickle-muse-office-2679b-default-rtdb.firebaseio.com/office
 curl -X POST "https://pickle-muse-office-2679b-default-rtdb.firebaseio.com/office/decisions.json" \
   -H "Content-Type: application/json" \
   -d '{"title":"릴스 A안 게시 승인","detail":"…","requestedBy":"muse","status":"pending","createdAt":1765970000000}'
+
+# 대화방 읽기 / 메시지 보내기
+curl "https://pickle-muse-office-2679b-default-rtdb.firebaseio.com/office/chat.json"
+curl -X POST "https://pickle-muse-office-2679b-default-rtdb.firebaseio.com/office/chat.json" \
+  -H "Content-Type: application/json" \
+  -d '{"sender":"뮤즈","text":"초안 올렸습니다","createdAt":"2026-12-17T13:40:00.000Z"}'
 
 # 인스타 지표 수정
 curl -X PATCH "https://pickle-muse-office-2679b-default-rtdb.firebaseio.com/office/instagram.json" \
