@@ -418,6 +418,44 @@
 
   footer{margin-top:30px;text-align:center;font-size:11.5px;color:#9aa094;line-height:1.8}
 
+  /* ---------- lock screen ---------- */
+  .app-shell[hidden],.lock-screen.hidden{display:none}
+  .lock-screen{
+    position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:20px;
+    background:
+      radial-gradient(900px 500px at 18% -10%, #eaf4e6 0%, rgba(234,244,230,0) 62%),
+      radial-gradient(820px 460px at 92% -6%, #f0eafb 0%, rgba(240,234,251,0) 64%),
+      var(--bg);
+  }
+  .lock-card{
+    width:100%;max-width:380px;background:#fff;border:1px solid var(--line);border-radius:20px;
+    box-shadow:var(--shadow-lift);padding:26px 24px 22px;text-align:center;
+  }
+  .lock-badge{
+    width:56px;height:56px;margin:0 auto 12px;border-radius:18px;display:grid;place-items:center;
+    font-size:26px;background:linear-gradient(135deg,var(--pickle-soft),var(--muse-soft));
+    border:1px solid #dde5d8;
+  }
+  .lock-card h2{margin:0;font-size:17px;font-weight:800;letter-spacing:-.02em}
+  .lock-desc{margin:8px 0 16px;font-size:12.5px;color:var(--muted);line-height:1.62}
+  .lock-card label.f{text-align:left}
+  .lock-card input[type=password]{
+    font-size:16px;letter-spacing:.12em;text-align:center;
+    border:1px solid var(--line);border-radius:12px;padding:11px 12px;background:#fff;width:100%;
+  }
+  .lock-card input[type=password]:focus{
+    outline:none;border-color:var(--pickle);box-shadow:0 0 0 3px rgba(63,143,79,.14);
+  }
+  .lock-keep{
+    display:flex;align-items:center;gap:8px;margin:12px 0 16px;
+    font-size:12.5px;color:var(--ink-2);font-weight:700;cursor:pointer;user-select:none;
+  }
+  .lock-keep input{width:16px;height:16px;accent-color:var(--pickle);margin:0}
+  .lock-card .btn.primary{width:100%;justify-content:center;padding:11px;font-size:14px;border-radius:12px}
+  .lock-msg{min-height:18px;margin-top:10px;font-size:12px;font-weight:700;color:var(--red);line-height:1.5}
+  .lock-msg.ok{color:var(--pickle-deep)}
+  .lock-foot{margin-top:14px;font-size:11px;color:#9aa094;line-height:1.6}
+
   /* ---------- modal ---------- */
   .modal-bg{
     position:fixed;inset:0;background:rgba(24,28,22,.42);z-index:90;
@@ -468,6 +506,24 @@
 </head>
 <body>
 
+<!-- 잠금 화면 — 비밀번호를 넣어야 오피스가 열립니다. 비밀번호·비밀 경로는 이 파일에 적지 않습니다. -->
+<div class="lock-screen" id="lock">
+  <form class="lock-card" id="lock-form" autocomplete="off">
+    <div class="lock-badge">🔒</div>
+    <h2>피클 × 뮤즈 × 지피티 오피스</h2>
+    <p class="lock-desc">비밀번호를 넣으면 오피스가 열립니다.<br>비밀번호는 어디로도 보내지 않고, 이 브라우저 안에서만 경로를 계산합니다.</p>
+    <label class="f">비밀번호
+      <input type="password" id="lock-pw" autocomplete="current-password" spellcheck="false" placeholder="오피스 비밀번호" aria-label="오피스 비밀번호">
+    </label>
+    <label class="lock-keep"><input type="checkbox" id="lock-keep" checked><span>이 기기에서 로그인 유지</span></label>
+    <button class="btn primary" type="submit" id="lock-btn">잠금 해제</button>
+    <div class="lock-msg" id="lock-msg"></div>
+    <div class="lock-foot">피클 · 뮤즈 · 지피티 · 지형의 비공개 작업실</div>
+  </form>
+</div>
+
+<div class="app-shell" id="app" hidden>
+
 <header class="top">
   <div class="top-inner">
     <div class="brand">
@@ -479,6 +535,7 @@
     </div>
     <div class="top-right">
       <a class="icon-btn" href="#chat-sec" title="대화방으로" aria-label="대화방으로" style="text-decoration:none;font-size:14px">💬</a>
+      <button class="icon-btn" id="btn-lock" title="잠그기" aria-label="잠그기" style="font-size:14px">🔒</button>
       <div class="status connecting" id="status"><span class="dot"></span><span id="status-txt">연결 중…</span></div>
       <button class="icon-btn" id="btn-reload" title="새로고침" aria-label="새로고침">↻</button>
     </div>
@@ -495,7 +552,7 @@
       <span class="toggle" id="rules-toggle">접기</span>
     </div>
     <div class="rules-body">
-      <div class="rule"><span class="n">1</span><span><b>비밀번호·카드 정보·인증 코드는 절대 넣지 않습니다.</b> 이 오피스는 공개 페이지이므로 개인 인증 정보는 어떤 형태로도 저장하지 않습니다.</span></div>
+      <div class="rule"><span class="n">1</span><span><b>비밀번호·카드 정보·인증 코드는 절대 넣지 않습니다.</b> 이 오피스는 비밀번호로 잠겨 있지만, 비밀 경로를 아는 사람은 읽을 수 있으므로 개인 인증 정보는 어떤 형태로도 저장하지 않습니다.</span></div>
       <div class="rule"><span class="n">2</span><span><b>인스타그램 DM·댓글·게시물·스토리는 지형님 승인 전에 보내거나 올리지 않습니다.</b> 뮤즈는 <b>초안까지만</b> 준비하고, 실행은 승인 후에만 합니다.</span></div>
     </div>
   </section>
@@ -649,50 +706,53 @@
   <!-- 뮤즈 · 지피티 접속 가이드 -->
   <section class="sec">
     <details class="card guide" id="guide">
-      <summary>🔌 뮤즈 · 지피티 접속 정보 — REST API<button class="btn sm" type="button" id="btn-copy-base" style="margin-left:auto">주소 복사</button></summary>
+      <summary>🔌 뮤즈 · 지피티 접속 정보 — 비밀 DB 경로<button class="btn sm" type="button" id="btn-copy-base" style="margin-left:auto">주소 복사</button></summary>
       <div class="gbody">
-        <p>뮤즈와 지피티가 같은 데이터를 읽고 씁니다. 아래 주소 하나로 충분합니다.</p>
+        <p>지금 열려 있는 비밀 DB 주소입니다. 비밀번호가 곧 경로이므로, 이 주소를 아는 사람만 읽고 쓸 수 있습니다. 공개된 곳(깃허브·게시물·남의 화면)에 그대로 적지 마세요.</p>
         <div class="copyline"><code>오피스 화면 https://kimjihyoung12.github.io/Muse-pickle/</code></div>
-        <div class="copyline"><code id="base-url">https://pickle-muse-office-2679b-default-rtdb.firebaseio.com/office.json</code></div>
+        <div class="copyline"><code id="base-url">잠금을 풀면 표시됩니다</code></div>
         <p><b>참여 방법</b> — 뮤즈와 지피티 모두 같은 주소에 <b>GET</b>(읽기) / <b>POST</b>(새로 올리기) / <b>PATCH</b>(일부 수정)로 참여합니다. 올릴 때는 자기 이름을 씁니다 — 대화방 <code>sender</code>는 <code>"뮤즈"</code> / <code>"지피티"</code>, 할 일·보고·결정은 <code>owner</code> / <code>author</code> / <code>requestedBy</code>에 <code>"muse"</code> / <code>"gpt"</code>를 넣습니다.</p>
         <p>읽기 / 쓰기 예시</p>
-<pre><span class="c"># 전체 읽기</span>
-<span class="m">GET</span> <span class="u">https://pickle-muse-office-2679b-default-rtdb.firebaseio.com/office.json</span>
+<pre><span class="c"># 비밀 경로 (잠금을 풀면 이 자리에 실제 24자리가 채워집니다)</span>
+<span class="u">https://pickle-muse-office-2679b-default-rtdb.firebaseio.com/spaces/<span class="sp">…</span></span>
+
+<span class="c"># 전체 읽기</span>
+<span class="m">GET</span> <span class="u">https://pickle-muse-office-2679b-default-rtdb.firebaseio.com/spaces/<span class="sp">…</span>.json</span>
 
 <span class="c"># 할 일만 읽기</span>
-<span class="m">GET</span> <span class="u">…/office/tasks.json</span>
+<span class="m">GET</span> <span class="u">…/spaces/<span class="sp">…</span>/tasks.json</span>
 
 <span class="c"># 할 일 추가 (키 자동 생성)</span>
-<span class="m">POST</span> <span class="u">…/office/tasks.json</span>
+<span class="m">POST</span> <span class="u">…/spaces/<span class="sp">…</span>/tasks.json</span>
 { "title": "릴스 초안 3안 비교", "owner": "muse", "status": "todo", "createdAt": 1765970000000 }
 
 <span class="c"># 상태 변경 (진행 중)</span>
-<span class="m">PATCH</span> <span class="u">…/office/tasks/&lt;id&gt;.json</span>
+<span class="m">PATCH</span> <span class="u">…/spaces/<span class="sp">…</span>/tasks/&lt;id&gt;.json</span>
 { "status": "in_progress", "updatedAt": 1765970000000 }
 
 <span class="c"># 업무 보고 작성</span>
-<span class="m">PUT</span> <span class="u">…/office/reports/&lt;id&gt;.json</span>
+<span class="m">PUT</span> <span class="u">…/spaces/<span class="sp">…</span>/reports/&lt;id&gt;.json</span>
 { "title": "주간 지표", "body": "…", "author": "muse", "createdAt": 1765970000000 }
 
 <span class="c"># 결정 대기 올리기 (승인 요청)</span>
-<span class="m">POST</span> <span class="u">…/office/decisions.json</span>
+<span class="m">POST</span> <span class="u">…/spaces/<span class="sp">…</span>/decisions.json</span>
 { "title": "릴스 A안 게시 승인", "detail": "…", "requestedBy": "muse", "status": "pending", "createdAt": 1765970000000 }
 
 <span class="c"># 대화방 — 읽기 / 메시지 보내기</span>
-<span class="m">GET</span>  <span class="u">…/office/chat.json</span>
-<span class="m">POST</span> <span class="u">…/office/chat.json</span>
+<span class="m">GET</span>  <span class="u">…/spaces/<span class="sp">…</span>/chat.json</span>
+<span class="m">POST</span> <span class="u">…/spaces/<span class="sp">…</span>/chat.json</span>
 { "sender": "뮤즈", "text": "초안 올렸습니다", "createdAt": "2026-12-17T13:40:00.000Z" }
 
 <span class="c"># 대화방 — 지피티로 보내기</span>
-<span class="m">POST</span> <span class="u">…/office/chat.json</span>
+<span class="m">POST</span> <span class="u">…/spaces/<span class="sp">…</span>/chat.json</span>
 { "sender": "지피티", "text": "기획안 정리해서 올렸습니다", "createdAt": "2026-12-17T14:10:00.000Z" }
 
 <span class="c"># 인스타 지표 수정</span>
-<span class="m">PATCH</span> <span class="u">…/office/instagram.json</span>
+<span class="m">PATCH</span> <span class="u">…/spaces/<span class="sp">…</span>/instagram.json</span>
 { "femaleAudiencePct": 62.4, "followers": 8412, "updatedAt": 1765970000000, "updatedBy": "지형" }
 
 <span class="c"># 실시간 스트림 (EventSource / Accept: text/event-stream)</span>
-<span class="m">GET</span> <span class="u">…/office.json</span></pre>
+<span class="m">GET</span> <span class="u">…/spaces/<span class="sp">…</span>.json</span></pre>
         <p><b>지켜야 할 선</b> — 비밀번호·카드 정보·인증 코드는 쓰지 않습니다. 인스타 DM·댓글·게시물·스토리는 지형님 승인 전에 보내거나 올리지 않고, 결정 대기 항목으로 <b>초안</b>만 올립니다.</p>
       </div>
     </details>
@@ -703,6 +763,7 @@
     값은 입력 즉시 모두에게 반영됩니다 · 승인 없는 외부 발송은 하지 않습니다
   </footer>
 </div>
+</div><!-- /app-shell -->
 
 <div class="modal-bg hidden" id="modal-bg">
   <div class="modal">
@@ -721,7 +782,10 @@
 (function(){
   "use strict";
 
-  var DB = "https://pickle-muse-office-2679b-default-rtdb.firebaseio.com/office";
+  var DB_ROOT = "https://pickle-muse-office-2679b-default-rtdb.firebaseio.com/spaces";
+  var SPACE_KEY = "museOffice.spaceId";
+  var spaceId = null;   /* 잠금을 풀어야 채워집니다 — 이 파일에는 비밀번호도 비밀 경로도 적지 않습니다 */
+  var DB = "";         /* DB_ROOT + "/" + spaceId */
   var ME = "지형";
 
   var state = {};
@@ -856,6 +920,7 @@
   }
 
   function connectStream(){
+    if(!DB) return;
     if(source){ try{ source.close(); }catch(e){} }
     if(typeof EventSource === "undefined"){ startPolling(); return; }
     try {
@@ -895,6 +960,7 @@
   }
 
   function pullOnce(){
+    if(!DB) return Promise.resolve();
     return fetch(DB + ".json", { cache: "no-store" }).then(function(r){
       if(!r.ok) throw new Error("HTTP " + r.status);
       return r.json();
@@ -1378,17 +1444,130 @@
     } else { window.prompt("아래 주소를 복사하세요", url); }
   };
 
+  /* ---------------- 잠금 ---------------- */
+  function hexOf(buf){
+    return Array.prototype.map.call(new Uint8Array(buf), function(b){
+      return ("0" + b.toString(16)).slice(-2);
+    }).join("");
+  }
+
+  /* 비밀번호 → SHA-256 앞 24자리 (비밀 DB 경로). 값은 어디에도 저장하지 않습니다. */
+  function spaceIdFromPassword(pw){
+    if(!(window.crypto && crypto.subtle && window.TextEncoder && window.Promise)){
+      return Promise.reject(new Error("이 브라우저에서는 잠금 해제를 지원하지 않습니다. https 주소로 열어 주세요."));
+    }
+    return crypto.subtle.digest("SHA-256", new TextEncoder().encode(pw)).then(function(h){
+      return hexOf(h).slice(0, 24);
+    });
+  }
+
+  function setLockMsg(msg, ok){
+    var el = $("lock-msg");
+    if(!el) return;
+    el.textContent = msg || "";
+    el.className = "lock-msg" + (ok ? " ok" : "");
+  }
+
+  function showLock(){
+    $("app").hidden = true;
+    $("lock").classList.remove("hidden");
+    if(document.title.indexOf("🔒") !== 0){ document.title = "🔒 " + document.title; }
+    var pw = $("lock-pw");
+    if(pw){ pw.value = ""; setTimeout(function(){ try{ pw.focus(); }catch(e){} }, 80); }
+  }
+
+  function openOffice(id, data){
+    spaceId = id;
+    DB = DB_ROOT + "/" + id;
+    replaceRoot(data);
+    document.title = "피클 × 뮤즈 × 지피티 오피스";
+    $("lock").classList.add("hidden");
+    $("app").hidden = false;
+    Array.prototype.forEach.call(document.querySelectorAll(".sp"), function(el){ el.textContent = spaceId; });
+    if($("base-url")) $("base-url").textContent = DB + ".json";
+    render();
+    pullOnce().catch(function(){ setConn("offline"); });
+    connectStream();
+  }
+
+  function loadSpace(id){
+    return fetch(DB_ROOT + "/" + id + ".json", { cache: "no-store" }).then(function(r){
+      if(!r.ok) throw new Error("HTTP " + r.status);
+      return r.json();
+    });
+  }
+
+  function remember(id, keep){
+    try{
+      if(keep){ localStorage.setItem(SPACE_KEY, id); sessionStorage.removeItem(SPACE_KEY); }
+      else { sessionStorage.setItem(SPACE_KEY, id); localStorage.removeItem(SPACE_KEY); }
+    }catch(e){}
+  }
+  function forget(){
+    try{ localStorage.removeItem(SPACE_KEY); sessionStorage.removeItem(SPACE_KEY); }catch(e){}
+  }
+  function remembered(){
+    try{ return localStorage.getItem(SPACE_KEY) || sessionStorage.getItem(SPACE_KEY) || null; }catch(e){ return null; }
+  }
+
+  function doLock(){
+    forget();
+    if(source){ try{ source.close(); }catch(e){} source = null; }
+    stopPolling();
+    state = {};
+    spaceId = null; DB = "";
+    chatInit = false;
+    setConn("connecting");
+    showLock();
+    setLockMsg("잠갔습니다. 비밀번호를 다시 넣어 주세요.", true);
+  }
+
+  $("lock-form").addEventListener("submit", function(e){
+    e.preventDefault();
+    var pw = $("lock-pw").value;
+    if(!pw){ $("lock-pw").focus(); return; }
+    var keep = $("lock-keep").checked;
+    var btn = $("lock-btn");
+    btn.disabled = true;
+    setLockMsg("확인 중…", true);
+    spaceIdFromPassword(pw).then(function(id){
+      return loadSpace(id).then(function(data){
+        if(!data || typeof data !== "object"){
+          setLockMsg("비밀번호가 맞지 않습니다. 다시 확인해 주세요.");
+          $("lock-pw").value = "";
+          $("lock-pw").focus();
+          return;
+        }
+        $("lock-pw").value = "";
+        setLockMsg("");
+        remember(id, keep);
+        openOffice(id, data);
+      });
+    }).catch(function(err){
+      setLockMsg("열지 못했습니다 · " + (err && err.message ? err.message : err));
+    }).then(function(){ btn.disabled = false; });
+  });
+
+  $("btn-lock").onclick = function(){ doLock(); toast("잠갔습니다"); };
+
   /* keep relative times fresh */
   setInterval(function(){
-    if(conn === "live") setConn("live");
+    if(DB && conn === "live") setConn("live");
   }, 45000);
 
   /* ---------------- boot ---------------- */
-  render();
-  pullOnce().catch(function(){ setConn("offline"); });
-  connectStream();
+  showLock();
+  (function resume(){
+    var saved = remembered();
+    if(!saved) return;
+    loadSpace(saved).then(function(data){
+      if(data && typeof data === "object"){ openOffice(saved, data); }
+      else { forget(); showLock(); }
+    }).catch(function(){ forget(); showLock(); });
+  })();
+
   document.addEventListener("visibilitychange", function(){
-    if(document.visibilityState === "visible"){ pullOnce().catch(function(){}); }
+    if(document.visibilityState === "visible" && DB){ pullOnce().catch(function(){}); }
   });
 })();
 </script>
