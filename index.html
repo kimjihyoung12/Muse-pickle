@@ -22,6 +22,9 @@
     --muse:#7a5cc4;
     --muse-soft:#efe9fb;
     --muse-deep:#5a3fa3;
+    --gpt:#0f8f83;
+    --gpt-soft:#e4f7f3;
+    --gpt-deep:#0a6a61;
     --amber:#b8791a;
     --amber-soft:#fdf2df;
     --red:#c0392b;
@@ -140,7 +143,7 @@
   }
 
   /* ---------- roles ---------- */
-  .roles{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
   .role{
     padding:16px 18px;display:flex;gap:14px;align-items:flex-start;
     border-radius:var(--radius);border:1px solid var(--line);background:var(--card);
@@ -148,16 +151,19 @@
   }
   .role.pickle{border-color:#d8e7d3;background:linear-gradient(180deg,#fbfef9,#f3faf0)}
   .role.muse{border-color:#e2d8f7;background:linear-gradient(180deg,#fdfcff,#f7f2fe)}
+  .role.gpt{border-color:#cdeae5;background:linear-gradient(180deg,#fafefd,#eefaf7)}
   .avatar{
     width:42px;height:42px;border-radius:13px;flex:none;display:grid;place-items:center;
     font-size:20px;background:#fff;border:1px solid var(--line);
   }
   .role.pickle .avatar{border-color:#cfe2c9}
   .role.muse .avatar{border-color:#ddd0f5}
+  .role.gpt .avatar{border-color:#c3e6df}
   .role h3{margin:0;font-size:14px;font-weight:800;display:flex;align-items:center;gap:6px}
   .role .duty{font-size:12.5px;font-weight:700;margin-top:2px}
   .role.pickle .duty{color:var(--pickle-deep)}
   .role.muse .duty{color:var(--muse-deep)}
+  .role.gpt .duty{color:var(--gpt-deep)}
   .role ul{margin:8px 0 0;padding-left:0;list-style:none;display:flex;flex-wrap:wrap;gap:5px}
   .role li{
     font-size:11.5px;color:var(--ink-2);background:#fff;border:1px solid var(--line-soft);
@@ -285,6 +291,7 @@
   }
   .badge.pickle{background:var(--pickle-soft);color:var(--pickle-deep);border-color:#d8e9d4}
   .badge.muse{background:var(--muse-soft);color:var(--muse-deep);border-color:#e0d7f6}
+  .badge.gpt{background:var(--gpt-soft);color:var(--gpt-deep);border-color:#cdeae5}
   .badge.jihyung{background:#eef0e8;color:var(--ink-2);border-color:#e2e5da}
   .when{font-size:10.5px;color:var(--muted);font-weight:600}
 
@@ -331,6 +338,7 @@
   }
   .msg.pickle .bubble{background:#f2faf0;border-color:#d8e9d4;border-bottom-left-radius:5px}
   .msg.muse .bubble{background:#f7f2fe;border-color:#e0d7f6;border-bottom-left-radius:5px}
+  .msg.gpt .bubble{background:#eefaf7;border-color:#cdeae5;border-bottom-left-radius:5px}
   .msg.jihyung .bubble{background:#f1f3ec;border-color:#e2e5da;border-bottom-right-radius:5px}
   .msg.me .meta .when{order:-1}
   .chat-form{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line);background:#fff;align-items:center}
@@ -540,6 +548,7 @@
           <select id="task-owner" aria-label="담당">
             <option value="pickle">피클</option>
             <option value="muse">뮤즈</option>
+            <option value="gpt">지피티</option>
             <option value="jihyung">지형</option>
           </select>
           <button class="btn primary sm" type="submit">추가</button>
@@ -560,8 +569,8 @@
   <!-- 대화방 -->
   <section class="sec" id="chat-sec" style="scroll-margin-top:70px">
     <div class="sec-head">
-      <h2><span class="ico">💬</span>피클 · 뮤즈 · 지형 대화방</h2>
-      <span class="sec-note">셋이 함께 쓰는 자리 · 입력 즉시 모두에게</span>
+      <h2><span class="ico">💬</span>피클 · 뮤즈 · 지피티 · 지형 대화방</h2>
+      <span class="sec-note">넷이 함께 쓰는 자리 · 입력 즉시 모두에게</span>
       <span class="count" id="c-chat">0</span>
     </div>
     <div class="card chat">
@@ -571,6 +580,7 @@
           <option value="지형" selected>지형</option>
           <option value="피클">피클</option>
           <option value="뮤즈">뮤즈</option>
+          <option value="지피티">지피티</option>
         </select>
         <input type="text" id="chat-input" placeholder="메시지를 입력하고 Enter" maxlength="1000" aria-label="메시지">
         <button class="btn primary" type="submit">전송</button>
@@ -595,6 +605,7 @@
           <select id="report-author">
             <option value="muse">뮤즈</option>
             <option value="pickle">피클</option>
+            <option value="gpt">지피티</option>
             <option value="jihyung">지형</option>
           </select>
         </label>
@@ -623,6 +634,7 @@
           <select id="decision-requester">
             <option value="muse">뮤즈</option>
             <option value="pickle">피클</option>
+            <option value="gpt">지피티</option>
             <option value="jihyung">지형</option>
           </select>
         </label>
@@ -634,14 +646,15 @@
     </details>
   </section>
 
-  <!-- 뮤즈 접속 가이드 -->
+  <!-- 뮤즈 · 지피티 접속 가이드 -->
   <section class="sec">
     <details class="card guide" id="guide">
-      <summary>🔌 뮤즈 접속 정보 — REST API<button class="btn sm" type="button" id="btn-copy-base" style="margin-left:auto">주소 복사</button></summary>
+      <summary>🔌 뮤즈 · 지피티 접속 정보 — REST API<button class="btn sm" type="button" id="btn-copy-base" style="margin-left:auto">주소 복사</button></summary>
       <div class="gbody">
-        <p>같은 데이터를 읽고 씁니다. 아래 주소 하나로 충분합니다.</p>
+        <p>뮤즈와 지피티가 같은 데이터를 읽고 씁니다. 아래 주소 하나로 충분합니다.</p>
         <div class="copyline"><code>오피스 화면 https://kimjihyoung12.github.io/Muse-pickle/</code></div>
         <div class="copyline"><code id="base-url">https://pickle-muse-office-2679b-default-rtdb.firebaseio.com/office.json</code></div>
+        <p><b>참여 방법</b> — 뮤즈와 지피티 모두 같은 주소에 <b>GET</b>(읽기) / <b>POST</b>(새로 올리기) / <b>PATCH</b>(일부 수정)로 참여합니다. 올릴 때는 자기 이름을 씁니다 — 대화방 <code>sender</code>는 <code>"뮤즈"</code> / <code>"지피티"</code>, 할 일·보고·결정은 <code>owner</code> / <code>author</code> / <code>requestedBy</code>에 <code>"muse"</code> / <code>"gpt"</code>를 넣습니다.</p>
         <p>읽기 / 쓰기 예시</p>
 <pre><span class="c"># 전체 읽기</span>
 <span class="m">GET</span> <span class="u">https://pickle-muse-office-2679b-default-rtdb.firebaseio.com/office.json</span>
@@ -670,6 +683,10 @@
 <span class="m">POST</span> <span class="u">…/office/chat.json</span>
 { "sender": "뮤즈", "text": "초안 올렸습니다", "createdAt": "2026-12-17T13:40:00.000Z" }
 
+<span class="c"># 대화방 — 지피티로 보내기</span>
+<span class="m">POST</span> <span class="u">…/office/chat.json</span>
+{ "sender": "지피티", "text": "기획안 정리해서 올렸습니다", "createdAt": "2026-12-17T14:10:00.000Z" }
+
 <span class="c"># 인스타 지표 수정</span>
 <span class="m">PATCH</span> <span class="u">…/office/instagram.json</span>
 { "femaleAudiencePct": 62.4, "followers": 8412, "updatedAt": 1765970000000, "updatedBy": "지형" }
@@ -682,7 +699,7 @@
   </section>
 
   <footer>
-    피클 · 뮤즈 공용 오피스 · 저장소 <span id="foot-db">Firebase Realtime Database</span><br>
+    피클 · 뮤즈 · 지피티 공용 오피스 · 저장소 <span id="foot-db">Firebase Realtime Database</span><br>
     값은 입력 즉시 모두에게 반영됩니다 · 승인 없는 외부 발송은 하지 않습니다
   </footer>
 </div>
@@ -714,8 +731,8 @@
   var pollTimer = null;
   var retry = 0;
 
-  var OWNER_LABEL = { pickle:"피클", muse:"뮤즈", jihyung:"지형" };
-  var OWNER_CLASS = { pickle:"pickle", muse:"muse", jihyung:"jihyung" };
+  var OWNER_LABEL = { pickle:"피클", muse:"뮤즈", gpt:"지피티", jihyung:"지형" };
+  var OWNER_CLASS = { pickle:"pickle", muse:"muse", gpt:"gpt", jihyung:"jihyung" };
 
   /* ---------------- utils ---------------- */
   function esc(s){
@@ -903,12 +920,13 @@
   /* ---------------- render ---------------- */
   var DEFAULT_ROLES = {
     pickle: { name:"피클", emoji:"🥒", duty:"실행 · 일상 챙기기", chores:["할 일 실행","일정·리마인더","자료 조사·정리","예약·결제 준비","생활 잡무"] },
-    muse:   { name:"뮤즈", emoji:"🎭", duty:"인스타그램 분석 · 초안 · 업무 보고", chores:["인스타 지표 분석","콘텐츠 초안","업무 보고 작성","결정 대기 올리기"] }
+    muse:   { name:"뮤즈", emoji:"🎭", duty:"인스타그램 분석 · 초안 · 업무 보고", chores:["인스타 지표 분석","콘텐츠 초안","업무 보고 작성","결정 대기 올리기"] },
+    gpt:    { name:"지피티(GPT)", emoji:"🤖", duty:"기획 · 자료 정리 · 피드백", chores:["기획·아이디어","자료 조사·정리","피드백·교차 검토","문서·계획 정리"] }
   };
 
   function renderRoles(){
     var roles = (state.meta && state.meta.roles) ? state.meta.roles : DEFAULT_ROLES;
-    var html = ["pickle","muse"].map(function(key){
+    var html = ["pickle","muse","gpt"].map(function(key){
       var r = roles[key] || DEFAULT_ROLES[key];
       var chores = r.chores || DEFAULT_ROLES[key].chores;
       return '<div class="role ' + key + '">' +
@@ -1168,7 +1186,7 @@
       var t = ts(m.createdAt);
       var day = dayLabel(t);
       if(day !== lastDay){ html += '<div class="chat-day">' + esc(day) + '</div>'; lastDay = day; }
-      var who = m.sender === "피클" ? "pickle" : (m.sender === "뮤즈" ? "muse" : "jihyung");
+      var who = m.sender === "피클" ? "pickle" : (m.sender === "뮤즈" ? "muse" : (m.sender === "지피티" ? "gpt" : "jihyung"));
       html += '<div class="msg ' + who + (who === "jihyung" ? " me" : "") + '">' +
         '<div class="msg-inner">' +
           '<div class="meta"><span class="badge ' + who + '">' + esc(m.sender || "지형") + '</span>' +
