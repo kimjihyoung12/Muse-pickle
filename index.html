@@ -190,7 +190,13 @@
     font-size:64px;line-height:1.02;font-weight:900;letter-spacing:-.045em;color:#c2366a;
   }
   .ig-big .pct{font-size:24px;font-weight:800;color:#c2366a;letter-spacing:-.02em}
-  .ig-big.empty .num{color:#c9a3b1;font-size:52px}
+  .ig-big.ig-empty{align-items:center;gap:10px;margin:10px 0 4px}
+  .ig-big.ig-empty .num{
+    font-size:56px;line-height:1.05;font-weight:800;color:#d2a3b3;letter-spacing:0;
+  }
+  .ig-big.ig-empty .hint{
+    font-size:12.5px;font-weight:700;color:#a97d8c;letter-spacing:-.01em;
+  }
   .ig-sub{font-size:12px;color:#8d6b78;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
   .chip{
     display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:800;
@@ -651,6 +657,12 @@
     });
   }
   function $(id){ return document.getElementById(id); }
+  function setHtml(id, html){
+    var el = $(id);
+    if(!el || el.__h === html) return;
+    el.__h = html;
+    el.innerHTML = html;
+  }
 
   function relTime(ts){
     if(!ts) return "";
@@ -821,7 +833,7 @@
           '<ul>' + chores.map(function(c){ return '<li>' + esc(c) + '</li>'; }).join("") + '</ul>' +
         '</div></div>';
     }).join("");
-    $("roles").innerHTML = html;
+    setHtml("roles", html);
   }
 
   var IG_METRICS = [
@@ -838,8 +850,8 @@
     var pct = num(ig.femaleAudiencePct);
     var big = $("ig-big");
     if(pct === null){
-      big.className = "ig-big empty";
-      big.innerHTML = '<span class="num">—</span>';
+      big.className = "ig-big ig-empty";
+      big.innerHTML = '<span class="num">—</span><span class="hint">아직 값이 없습니다</span>';
     } else {
       big.className = "ig-big";
       big.innerHTML = '<span class="num">' + esc(String(pct).replace(/\.0+$/,"")) + '</span><span class="pct">%</span>';
@@ -852,22 +864,22 @@
       sub.push('<span class="chip ok">입력됨</span>');
       sub.push('<span>여자 시청자 = 전체 시청자 중 여성 비중</span>');
     }
-    $("ig-sub").innerHTML = sub.join("");
+    setHtml("ig-sub", sub.join(""));
 
     var meta = [];
     meta.push('<span>기준일 ' + (ig.asOf ? esc(ig.asOf) : "미입력") + '</span>');
     meta.push('<span>출처 ' + (ig.source === "instagram_api" ? "인스타그램 연동" : "수동 입력") + '</span>');
     if(ig.updatedAt) meta.push('<span>' + esc(relTime(ig.updatedAt)) + ' 수정' + (ig.updatedBy ? " · " + esc(ig.updatedBy) : "") + '</span>');
-    $("ig-meta").innerHTML = meta.join("");
+    setHtml("ig-meta", meta.join(""));
 
-    $("metrics").innerHTML = IG_METRICS.map(function(m){
+    setHtml("metrics", IG_METRICS.map(function(m){
       var v = num(ig[m.k]);
       return '<div class="metric"><div class="k">' + m.label + '</div>' +
         (v === null
           ? '<div class="v na">미입력</div>'
           : '<div class="v">' + esc(fmt(v)) + '<span class="u">' + m.unit + '</span></div>') +
         '</div>';
-    }).join("");
+    }).join(""));
 
   }
 
@@ -963,9 +975,9 @@
     todo.sort(asc); doing.sort(asc); done.sort(desc);
 
     function fill(id, arr, kind, emptyMsg){
-      $(id).innerHTML = arr.length
+      setHtml(id, arr.length
         ? arr.map(function(t){ return taskCard(t, kind); }).join("")
-        : '<div class="empty">' + emptyMsg + '</div>';
+        : '<div class="empty">' + emptyMsg + '</div>');
     }
     fill("list-todo", todo, "todo", "오늘 할 일이 없습니다.<br>위 칸에 적고 Enter를 누르세요.");
     fill("list-doing", doing, "doing", "진행 중인 일이 없습니다.<br>할 일에서 <b>시작</b>을 누르면 여기로 옵니다.");
@@ -980,11 +992,11 @@
     var list = entries(state.reports).sort(function(a,b){ return (b.createdAt||0) - (a.createdAt||0); });
     $("c-reports").textContent = list.length;
     if(!list.length){
-      $("list-reports").innerHTML = '<div class="card item"><div class="empty" style="border:none;background:transparent;padding:8px">' +
-        '아직 올라온 보고가 없습니다.<br>뮤즈가 <b>보고 올리기</b>로 지표 정리와 진행 상황을 남깁니다.</div></div>';
+      setHtml("list-reports", '<div class="card item"><div class="empty" style="border:none;background:transparent;padding:8px">' +
+        '아직 올라온 보고가 없습니다.<br>뮤즈가 <b>보고 올리기</b>로 지표 정리와 진행 상황을 남깁니다.</div></div>');
       return;
     }
-    $("list-reports").innerHTML = list.map(function(r){
+    setHtml("list-reports", list.map(function(r){
       var owner = r.author || "muse";
       return '<article class="card item">' +
         '<div class="item-head">' +
@@ -999,7 +1011,7 @@
           '<button class="btn ghost" data-act="del-report" data-id="' + esc(r.id) + '">삭제</button>' +
         '</div></div>' +
       '</article>';
-    }).join("");
+    }).join(""));
   }
 
   var ST_LABEL = { pending:"대기", approved:"승인", rejected:"반려", revision:"수정 요청" };
@@ -1017,11 +1029,11 @@
     $("c-decisions").textContent = list.length + (pendingCount ? " · 대기 " + pendingCount : "");
 
     if(!list.length){
-      $("list-decisions").innerHTML = '<div class="card item"><div class="empty" style="border:none;background:transparent;padding:8px">' +
-        '결정을 기다리는 항목이 없습니다.<br>뮤즈가 인스타 초안을 올리면 여기서 <b>승인 / 반려 / 수정 요청</b>을 고를 수 있습니다.</div></div>';
+      setHtml("list-decisions", '<div class="card item"><div class="empty" style="border:none;background:transparent;padding:8px">' +
+        '결정을 기다리는 항목이 없습니다.<br>뮤즈가 인스타 초안을 올리면 여기서 <b>승인 / 반려 / 수정 요청</b>을 고를 수 있습니다.</div></div>');
       return;
     }
-    $("list-decisions").innerHTML = list.map(function(d){
+    setHtml("list-decisions", list.map(function(d){
       var st = d.status || "pending";
       var req = d.requestedBy || "muse";
       var acts = "";
@@ -1051,7 +1063,7 @@
         note +
         '<div class="item-foot"><div class="acts">' + acts + '</div></div>' +
       '</article>';
-    }).join("");
+    }).join(""));
   }
 
   function render(){ renderRoles(); renderIg(); renderTasks(); renderReports(); renderDecisions(); setConn(conn); }
